@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Água Clara Cloud — Vendas de Garrafões com Banco de Dados</title>
+  <meta name="description" content="Sistema web com banco de dados em nuvem para cadastro de clientes, pedidos online e entregas de água mineral." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#eaf7fb;
+      --bg2:#f8fdff;
+      --surface:rgba(255,255,255,.76);
+      --surface-strong:rgba(255,255,255,.92);
+      --line:rgba(9,33,44,.10);
+      --text:#0d2430;
+      --muted:#5b7480;
+      --primary:#08a4c9;
+      --primary-dark:#0b7d96;
+      --accent:#16a34a;
+      --accent-soft:#dcfce7;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --shadow:0 24px 60px rgba(8,61,82,.14);
+      --radius:24px;
+      --radius-sm:16px;
+      --container:1320px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:'Manrope',sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(8,164,201,.18), transparent 0 24%),
+        radial-gradient(circle at 90% 10%, rgba(34,197,94,.12), transparent 0 18%),
+        linear-gradient(180deg, #f9feff 0%, #eef8fb 50%, #e6f2f6 100%);
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(rgba(255,255,255,.14), rgba(255,255,255,.08)),
+        repeating-linear-gradient(90deg, transparent 0, transparent 95px, rgba(13,36,48,.022) 96px);
+      mask-image:linear-gradient(to bottom, rgba(0,0,0,.6), rgba(0,0,0,.12));
+    }
+
+    .app{
+      width:min(100%, calc(var(--container) + 40px));
+      margin-inline:auto;
+      padding:18px;
+    }
+
+    .topbar{
+      position:sticky;
+      top:10px;
+      z-index:40;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:22px;
+      padding:14px 18px;
+      border-radius:24px;
+      background:rgba(255,255,255,.66);
+      border:1px solid rgba(255,255,255,.65);
+      backdrop-filter:blur(18px) saturate(160%);
+      box-shadow:var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width:0;
+    }
+
+    .logo{
+      width:54px;
+      height:54px;
+      border-radius:18px;
+      background:
+        radial-gradient(circle at 50% 32%, rgba(255,255,255,.98) 0 14%, transparent 15%),
+        linear-gradient(180deg, #3bc1f6 0%, #08a4c9 60%, #0b7d96 100%);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 12px 26px rgba(8,164,201,.26);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .logo::before{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:10px;
+      transform:translateX(-50%);
+      width:24px;
+      height:34px;
+      background:rgba(255,255,255,.88);
+      clip-path:polygon(50% 0%, 84% 31%, 100% 58%, 80% 100%, 20% 100%, 0% 58%, 16% 31%);
+      border-radius:50% 50% 60% 60%;
+    }
+
+    .brand h1{
+      margin:0;
+      font-family:'Sora',sans-serif;
+      font-size:clamp(1rem,1.6vw,1.3rem);
+      line-height:1;
+      letter-spacing:-.05em;
+    }
+
+    .brand p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+
+    .pill,.btn{
+      border:none;
+      cursor:pointer;
+      font:inherit;
+      transition:.25s ease;
+    }
+
+    .pill{
+      padding:12px 16px;
+      border-radius:999px;
+      background:var(--surface-strong);
+      border:1px solid var(--line);
+      color:var(--text);
+      font-weight:800;
+      box-shadow:0 8px 20px rgba(13,36,48,.05);
+    }
+
+    .pill:hover{
+      transform:translateY(-2px);
+      background:#fff;
+    }
+
+    .pill.primary{
+      color:#fff;
+      background:linear-gradient(135deg,var(--primary),#24c8e0);
+      border-color:transparent;
+      box-shadow:0 14px 28px rgba(8,164,201,.26);
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:22px;
+      margin-bottom:22px;
+    }
+
+    .panel{
+      background:var(--surface);
+      border:1px solid rgba(255,255,255,.68);
+      border-radius:var(--radius);
+      backdrop-filter:blur(18px) saturate(155%);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .inner{padding:26px}
+
+    .hero-main{
+      min-height:380px;
+      display:flex;
+      align-items:flex-end;
+      color:#fff;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(255,255,255,.95), transparent 0 18%),
+        linear-gradient(135deg, rgba(8,164,201,.96), rgba(11,125,150,.92));
+    }
+
+    .hero-main::before,.hero-main::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      background:rgba(255,255,255,.12);
+      filter:blur(5px);
+    }
+
+    .hero-main::before{width:220px;height:220px;right:-44px;top:-44px}
+    .hero-main::after{width:170px;height:170px;left:-30px;bottom:18px}
+
+    .hero-copy{position:relative;z-index:1}
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.18);
+      font-size:.8rem;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-weight:800;
+      margin-bottom:16px;
+    }
+
+    .hero h2{
+      margin:0 0 14px;
+      font-family:'Sora',sans-serif;
+      font-size:clamp(2.1rem,4vw,4.6rem);
+      line-height:.94;
+      letter-spacing:-.06em;
+      max-width:11ch;
+    }
+
+    .hero p{
+      margin:0;
+      max-width:58ch;
+      color:rgba(255,255,255,.88);
+      font-size:1.02rem;
+    }
+
+    .hero-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-top:24px;
+    }
+
+    .stat{
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.14);
+    }
+
+    .stat strong{
+      display:block;
+      font-family:'Sora',sans-serif;
+      font-size:1.55rem;
+      margin-bottom:4px;
+    }
+
+    .stat span{
+      color:rgba(255,255,255,.85);
+      font-size:.9rem;
+    }
+
+    .hero-side{
+      display:grid;
+      grid-template-rows:auto 1fr;
+      gap:22px;
+    }
+
+    .quick{
+      background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.78));
+    }
+
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:end;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .section-head h3{
+      margin:0;
+      font-family:'Sora',sans-serif;
+      font-size:1.08rem;
+      letter-spacing:-.04em;
+    }
+
+    .section-head span{
+      color:var(--muted);
+      font-size:.9rem;
+      font-weight:800;
+    }
+
+    .quick-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+
+    .quick-btn{
+      padding:16px;
+      border-radius:18px;
+      background:linear-gradient(180deg,#f8fdff,#edf8fb);
+      border:1px solid var(--line);
+      text-align:left;
+      font:inherit;
+      cursor:pointer;
+      transition:.25s ease;
+    }
+
+    .quick-btn:hover{
+      transform:translateY(-3px);
+      border-color:rgba(8,164,201,.32);
+      box-shadow:0 14px 26px rgba(8,164,201,.10);
+    }
+
+    .quick-btn strong{
+      display:block;
+      font-family:'Sora',sans-serif;
+      margin-bottom:6px;
+    }
+
+    .quick-btn small{color:var(--muted)}
+
+    .wave{
+      min-height:170px;
+      background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(241,252,255,.92));
+      position:relative;
+      overflow:hidden;
+    }
+
+    .wave::before{
+      content:"";
+      position:absolute;
+      inset:auto 0 0 0;
+      height:74%;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255,255,255,.55), transparent 0 18%),
+        radial-gradient(circle at 72% 28%, rgba(255,255,255,.40), transparent 0 16%),
+        linear-gradient(180deg, rgba(56,189,248,.25), rgba(8,164,201,.68));
+      clip-path:ellipse(80% 72% at 50% 100%);
+      animation:waveMove 6.5s ease-in-out infinite;
+    }
+
+    .wave::after{
+      content:"";
+      position:absolute;
+      right:18px; top:18px;
+      width:118px;height:118px;
+      border-radius:28px;
+      transform:rotate(14deg);
+      background:linear-gradient(180deg, rgba(8,164,201,.14), rgba(8,164,201,.03));
+      border:1px solid rgba(8,164,201,.16);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+    }
+
+    @keyframes waveMove{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-8px)}
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:22px;
+    }
+
+    .stack{display:grid; gap:22px}
+
+    .config{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .field.full{grid-column:1/-1}
+
+    label{
+      font-size:.9rem;
+      font-weight:800;
+    }
+
+    input,select,textarea{
+      width:100%;
+      border:none;
+      outline:none;
+      font:inherit;
+      color:var(--text);
+      background:rgba(255,255,255,.82);
+      border:1px solid rgba(13,36,48,.10);
+      border-radius:16px;
+      padding:14px 14px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+      transition:.2s ease;
+    }
+
+    textarea{resize:vertical; min-height:96px}
+    input:focus,select:focus,textarea:focus{
+      background:#fff;
+      border-color:rgba(8,164,201,.5);
+      box-shadow:0 0 0 4px rgba(8,164,201,.10);
+    }
+
+    .btn{
+      padding:14px 18px;
+      border-radius:16px;
+      font-weight:800;
+    }
+
+    .btn-primary{
+      color:#fff;
+      background:linear-gradient(135deg,var(--primary),#24c8e0);
+      box-shadow:0 12px 28px rgba(8,164,201,.24);
+    }
+
+    .btn-primary:hover{transform:translateY(-2px)}
+    .btn-secondary{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+
+    .btn-secondary:hover{
+      transform:translateY(-2px);
+      border-color:rgba(8,164,201,.3);
+    }
+
+    .actions-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+
+    .toolbar input{flex:1 1 220px}
+
+    .summary{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+    }
+
+    .summary-box{
+      min-height:126px;
+      padding:18px;
+      border-radius:18px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(248,253,255,.9));
+    }
+
+    .summary-box.accent{
+      background:linear-gradient(135deg, rgba(34,197,94,.13), rgba(8,164,201,.11));
+    }
+
+    .summary-box span{
+      color:var(--muted);
+      font-size:.92rem;
+      font-weight:800;
+    }
+
+    .summary-box strong{
+      display:block;
+      margin-top:8px;
+      font-family:'Sora',sans-serif;
+      font-size:1.8rem;
+      letter-spacing:-.05em;
+    }
+
+    .summary-box small{
+      display:block;
+      margin-top:8px;
+      color:var(--muted);
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:.8rem;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    .status-pendente{background:#fff7ed;color:#b45309}
+    .status-rota{background:#eff6ff;color:#1d4ed8}
+    .status-entregue{background:#ecfdf5;color:#15803d}
+    .status-cancelado{background:#fef2f2;color:#b91c1c}
+
+    .list{display:grid; gap:12px}
+    .empty{
+      padding:20px;
+      text-align:center;
+      color:var(--muted);
+      border-radius:18px;
+      border:1px dashed rgba(13,36,48,.14);
+      background:rgba(255,255,255,.46);
+    }
+
+    .client-row,.delivery-row{
+      padding:16px 0;
+      border-bottom:1px solid rgba(13,36,48,.08);
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+
+    .client-row:last-child,.delivery-row:last-child{border-bottom:none}
+
+    .mini-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .mini-btn{
+      padding:9px 12px;
+      border-radius:12px;
+      background:#fff;
+      border:1px solid var(--line);
+      font-weight:800;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    .mini-btn:hover{
+      transform:translateY(-2px);
+      border-color:rgba(8,164,201,.28);
+    }
+
+    .table-wrap{overflow:auto}
+    table{
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    thead th{
+      text-align:left;
+      color:var(--muted);
+      font-size:.8rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      padding:0 0 12px;
+      border-bottom:1px solid var(--line);
+    }
+
+    tbody td{
+      padding:14px 0;
+      border-bottom:1px solid rgba(13,36,48,.08);
+      vertical-align:top;
+    }
+
+    .status-banner{
+      margin-top:16px;
+      padding:14px 16px;
+      border-radius:16px;
+      font-weight:800;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.65);
+    }
+
+    .ok{color:#166534;background:#ecfdf5;border-color:#bbf7d0}
+    .warn{color:#9a3412;background:#fff7ed;border-color:#fed7aa}
+    .info{color:#0c4a6e;background:#eff6ff;border-color:#bfdbfe}
+
+    .code{
+      font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size:.88rem;
+      word-break:break-all;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#082330;
+      color:#d9f5ff;
+      border:1px solid rgba(255,255,255,.08);
+      margin-top:10px;
+    }
+
+    .footer{
+      padding:22px 6px 10px;
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px;
+      color:var(--muted);
+      font-size:.92rem;
+    }
+
+    .reveal{
+      opacity:0;
+      transform:translateY(18px);
+      transition:opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible{
+      opacity:1;
+      transform:translateY(0);
+    }
+    .stagger-1{transition-delay:.05s}
+    .stagger-2{transition-delay:.12s}
+    .stagger-3{transition-delay:.18s}
+    .stagger-4{transition-delay:.24s}
+    .stagger-5{transition-delay:.30s}
+
+    @media (max-width:1100px){
+      .hero,.layout{grid-template-columns:1fr}
+    }
+
+    @media (max-width:720px){
+      .app{padding:14px}
+      .topbar{padding:12px;border-radius:20px}
+      .hero-stats,.quick-grid,.summary,.config{grid-template-columns:1fr}
+      .inner{padding:18px}
+      .actions{width:100%}
+      .actions .pill{flex:1}
+      thead{display:none}
+      table,tbody,tr,td{display:block;width:100%}
+      tbody tr{
+        padding:14px 0;
+        border-bottom:1px solid var(--line);
+      }
+      tbody td{
+        border:none;
+        padding:6px 0;
+      }
+      tbody td::before{
+        content:attr(data-label);
+        display:block;
+        margin-bottom:4px;
+        font-size:.78rem;
+        text-transform:uppercase;
+        letter-spacing:.08em;
+        color:var(--muted);
+        font-weight:800;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar reveal stagger-1">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Água Clara Cloud</h1>
+          <p>Sistema com Firebase para cadastro, pedidos online e entregas em tempo real</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="pill" onclick="scrollToSection('firebaseSection')">Configurar banco</button>
+        <button class="pill" onclick="scrollToSection('pedidoPublicoSection')">Pedido do cliente</button>
+        <button class="pill primary" onclick="scrollToSection('painelSection')">Painel administrativo</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <article class="panel hero-main reveal stagger-2">
+          <div class="inner hero-copy">
+            <div class="eyebrow">☁ Banco de dados em nuvem • tempo real</div>
+            <h2>Pedidos no celular do cliente, direto no seu painel.</h2>
+            <p>Este projeto foi preparado para funcionar com Firebase Firestore. Assim, o cliente pode se cadastrar remotamente pelo celular, enviar o pedido pela web e o atendente acompanhar tudo em tempo real.</p>
+            <div class="hero-stats">
+              <div class="stat">
+                <strong id="heroClientes">0</strong>
+                <span>Clientes em nuvem</span>
+              </div>
+              <div class="stat">
+                <strong id="heroPedidos">0</strong>
+                <span>Pedidos em nuvem</span>
+              </div>
+              <div class="stat">
+                <strong id="heroPendentes">0</strong>
+                <span>Entregas abertas</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="hero-side">
+          <section class="panel quick reveal stagger-3">
+            <div class="inner">
+              <div class="section-head">
+                <h3>Fluxos do sistema</h3>
+                <span>Cliente + operador</span>
+              </div>
+              <div class="quick-grid">
+                <button class="quick-btn" onclick="scrollToSection('pedidoPublicoSection')">
+                  <strong>Autoatendimento</strong>
+                  <small>Cliente faz cadastro e pedido pelo celular</small>
+                </button>
+                <button class="quick-btn" onclick="scrollToSection('firebaseSection')">
+                  <strong>Firebase</strong>
+                  <small>Conectar banco de dados em nuvem</small>
+                </button>
+                <button class="quick-btn" onclick="scrollToSection('painelSection')">
+                  <strong>Painel admin</strong>
+                  <small>Acompanhar pedidos e alterar status</small>
+                </button>
+                <button class="quick-btn" onclick="exportarLocal()">
+                  <strong>Backup local</strong>
+                  <small>Salvar snapshot dos dados em JSON</small>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section class="panel wave reveal stagger-4" aria-hidden="true"></section>
+        </aside>
+      </section>
+
+      <section class="layout">
+        <div class="stack">
+          <section class="panel reveal stagger-1" id="firebaseSection">
+            <div class="inner">
+              <div class="section-head">
+                <h3>1. Configuração do banco de dados Firebase</h3>
+                <span>Firestore em tempo real</span>
+              </div>
+
+              <div class="config">
+                <div class="field">
+                  <label for="apiKey">API Key</label>
+                  <input id="apiKey" type="text" placeholder="AIza..." />
+                </div>
+                <div class="field">
+                  <label for="authDomain">Auth Domain</label>
+                  <input id="authDomain" type="text" placeholder="seu-projeto.firebaseapp.com" />
+                </div>
+                <div class="field">
+                  <label for="projectId">Project ID</label>
+                  <input id="projectId" type="text" placeholder="seu-projeto-id" />
+                </div>
+                <div class="field">
+                  <label for="storageBucket">Storage Bucket</label>
+                  <input id="storageBucket" type="text" placeholder="seu-projeto.appspot.com" />
+                </div>
+                <div class="field">
+                  <label for="messagingSenderId">Messaging Sender ID</label>
+                  <input id="messagingSenderId" type="text" placeholder="1234567890" />
+                </div>
+                <div class="field">
+                  <label for="appId">App ID</label>
+                  <input id="appId" type="text" placeholder="1:1234567890:web:abcdef" />
+                </div>
+              </div>
+
+              <div class="actions-row">
+                <button class="btn btn-primary" id="btnConectarFirebase">Conectar ao Firebase</button>
+                <button class="btn btn-secondary" id="btnSalvarConfig">Salvar configuração</button>
+                <button class="btn btn-secondary" id="btnCarregarConfig">Carregar configuração salva</button>
+              </div>
+
+              <div id="firebaseStatus" class="status-banner warn">
+                Firebase ainda não conectado. Preencha a configuração acima e clique em “Conectar ao Firebase”.
+              </div>
+
+              <div class="code">
+Regras sugeridas do Firestore:
+match /clientes/{id} { allow read, write: if true; }
+match /pedidos/{id} { allow read, write: if true; }
+
+Para produção, substitua por regras com autenticação.
+              </div>
+            </div>
+          </section>
+
+          <section class="panel reveal stagger-2" id="pedidoPublicoSection">
+            <div class="inner">
+              <div class="section-head">
+                <h3>2. Área do cliente — cadastro + pedido remoto</h3>
+                <span>Ideal para celular</span>
+              </div>
+
+              <form id="pedidoPublicoForm">
+                <div class="config">
+                  <div class="field">
+                    <label for="pubNome">Nome completo</label>
+                    <input id="pubNome" type="text" placeholder="Ex.: Ana Souza" required />
+                  </div>
+                  <div class="field">
+                    <label for="pubTelefone">Telefone / WhatsApp</label>
+                    <input id="pubTelefone" type="tel" placeholder="(00) 90000-0000" required />
+                  </div>
+                  <div class="field full">
+                    <label for="pubEndereco">Endereço completo</label>
+                    <input id="pubEndereco" type="text" placeholder="Rua, número, bairro, referência" required />
+                  </div>
+                  <div class="field">
+                    <label for="pubBairro">Bairro</label>
+                    <input id="pubBairro" type="text" placeholder="Ex.: Centro" />
+                  </div>
+                  <div class="field">
+                    <label for="pubQuantidade">Quantidade de garrafões</label>
+                    <input id="pubQuantidade" type="number" min="1" value="1" required />
+                  </div>
+                  <div class="field">
+                    <label for="pubPreco">Preço por garrafão (R$)</label>
+                    <input id="pubPreco" type="number" min="0" step="0.01" value="15.00" required />
+                  </div>
+                  <div class="field">
+                    <label for="pubPagamento">Forma de pagamento</label>
+                    <select id="pubPagamento" required>
+                      <option value="Pix">Pix</option>
+                      <option value="Dinheiro">Dinheiro</option>
+                      <option value="Cartão">Cartão</option>
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <label for="pubObs">Observações</label>
+                    <textarea id="pubObs" placeholder="Ex.: deixar no portão, levar troco, tocar campainha"></textarea>
+                  </div>
+                </div>
+
+                <div class="actions-row">
+                  <button class="btn btn-primary" type="submit">Enviar cadastro e pedido</button>
+                  <button class="btn btn-secondary" type="reset">Limpar</button>
+                </div>
+              </form>
+
+              <div id="pedidoPublicoStatus" class="status-banner info">
+                O cliente pode preencher este formulário pelo celular. Ao enviar, os dados irão para o banco e aparecerão no painel administrativo.
+              </div>
+            </div>
+          </section>
+
+          <section class="panel reveal stagger-3">
+            <div class="inner">
+              <div class="section-head">
+                <h3>Clientes cadastrados</h3>
+                <span id="clientesCountLabel">0 registros</span>
+              </div>
+
+              <div class="toolbar">
+                <input type="text" id="buscaClientes" placeholder="Buscar por nome, telefone, endereço ou bairro..." />
+              </div>
+
+              <div id="clientesLista" class="list"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="stack" id="painelSection">
+          <section class="panel reveal stagger-2">
+            <div class="inner">
+              <div class="section-head">
+                <h3>Resumo em tempo real</h3>
+                <span>Operação atual</span>
+              </div>
+
+              <div class="summary">
+                <div class="summary-box accent">
+                  <span>Faturamento total</span>
+                  <strong id="faturamentoTotal">R$ 0,00</strong>
+                  <small>Soma dos pedidos não cancelados</small>
+                </div>
+                <div class="summary-box">
+                  <span>Pedidos pendentes</span>
+                  <strong id="pedidosPendentes">0</strong>
+                  <small>Aguardando separação ou saída</small>
+                </div>
+                <div class="summary-box">
+                  <span>Em rota</span>
+                  <strong id="pedidosRota">0</strong>
+                  <small>Entrega a caminho</small>
+                </div>
+                <div class="summary-box">
+                  <span>Entregues</span>
+                  <strong id="pedidosEntregues">0</strong>
+                  <small>Pedidos concluídos</small>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel reveal stagger-3">
+            <div class="inner">
+              <div class="section-head">
+                <h3>Fila de entregas</h3>
+                <span>Ordens abertas</span>
+              </div>
+              <div id="listaEntregas" class="list"></div>
+            </div>
+          </section>
+
+          <section class="panel reveal stagger-4">
+            <div class="inner">
+              <div class="section-head">
+                <h3>Pedidos recebidos</h3>
+                <span id="pedidosCountLabel">0 pedidos</span>
+              </div>
+
+              <div class="toolbar">
+                <input type="text" id="buscaPedidos" placeholder="Buscar por cliente, endereço, pagamento ou status..." />
+                <select id="filtroStatus">
+                  <option value="">Todos os status</option>
+                  <option value="Pendente">Pendente</option>
+                  <option value="Em rota">Em rota</option>
+                  <option value="Entregue">Entregue</option>
+                  <option value="Cancelado">Cancelado</option>
+                </select>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Cliente</th>
+                      <th>Pedido</th>
+                      <th>Entrega</th>
+                      <th>Status</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pedidosTabela"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer reveal stagger-5">
+      <span>Água Clara Cloud — HTML5, CSS, JavaScript e Firebase Firestore.</span>
+      <span>Hospede este arquivo na web para receber pedidos do celular do cliente.</span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    let app = null;
+    let db = null;
+    let unsubscribeClientes = null;
+    let unsubscribePedidos = null;
+
+    const CONFIG_KEY = "agua_clara_firebase_config_v1";
+
+    const state = {
+      clientes: [],
+      pedidos: []
+    };
+
+    const els = {
+      apiKey: document.getElementById('apiKey'),
+      authDomain: document.getElementById('authDomain'),
+      projectId: document.getElementById('projectId'),
+      storageBucket: document.getElementById('storageBucket'),
+      messagingSenderId: document.getElementById('messagingSenderId'),
+      appId: document.getElementById('appId'),
+      btnConectarFirebase: document.getElementById('btnConectarFirebase'),
+      btnSalvarConfig: document.getElementById('btnSalvarConfig'),
+      btnCarregarConfig: document.getElementById('btnCarregarConfig'),
+      firebaseStatus: document.getElementById('firebaseStatus'),
+      pedidoPublicoForm: document.getElementById('pedidoPublicoForm'),
+      pedidoPublicoStatus: document.getElementById('pedidoPublicoStatus'),
+      clientesLista: document.getElementById('clientesLista'),
+      pedidosTabela: document.getElementById('pedidosTabela'),
+      listaEntregas: document.getElementById('listaEntregas'),
+      clientesCountLabel: document.getElementById('clientesCountLabel'),
+      pedidosCountLabel: document.getElementById('pedidosCountLabel'),
+      buscaClientes: document.getElementById('buscaClientes'),
+      buscaPedidos: document.getElementById('buscaPedidos'),
+      filtroStatus: document.getElementById('filtroStatus'),
+      faturamentoTotal: document.getElementById('faturamentoTotal'),
+      pedidosPendentes: document.getElementById('pedidosPendentes'),
+      pedidosRota: document.getElementById('pedidosRota'),
+      pedidosEntregues: document.getElementById('pedidosEntregues'),
+      heroClientes: document.getElementById('heroClientes'),
+      heroPedidos: document.getElementById('heroPedidos'),
+      heroPendentes: document.getElementById('heroPendentes')
+    };
+
+    function normalizar(txt=''){
+      return txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    }
+
+    function moeda(v){
+      return Number(v || 0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    }
+
+    function classeStatus(status){
+      const key = normalizar(status).replace(/\s+/g,'');
+      if(key === 'pendente') return 'status-pendente';
+      if(key === 'emrota') return 'status-rota';
+      if(key === 'entregue') return 'status-entregue';
+      return 'status-cancelado';
+    }
+
+    function setBanner(el, text, type='info'){
+      el.className = `status-banner ${type}`;
+      el.textContent = text;
+    }
+
+    function getFirebaseConfigFromForm(){
+      return {
+        apiKey: els.apiKey.value.trim(),
+        authDomain: els.authDomain.value.trim(),
+        projectId: els.projectId.value.trim(),
+        storageBucket: els.storageBucket.value.trim(),
+        messagingSenderId: els.messagingSenderId.value.trim(),
+        appId: els.appId.value.trim()
+      };
+    }
+
+    function fillFirebaseForm(config){
+      els.apiKey.value = config.apiKey || '';
+      els.authDomain.value = config.authDomain || '';
+      els.projectId.value = config.projectId || '';
+      els.storageBucket.value = config.storageBucket || '';
+      els.messagingSenderId.value = config.messagingSenderId || '';
+      els.appId.value = config.appId || '';
+    }
+
+    function validarConfig(config){
+      return Object.values(config).every(v => !!v);
+    }
+
+    function salvarConfigLocal(){
+      const config = getFirebaseConfigFromForm();
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+      setBanner(els.firebaseStatus, 'Configuração Firebase salva no navegador.', 'info');
+    }
+
+    function carregarConfigLocal(){
+      const saved = localStorage.getItem(CONFIG_KEY);
+      if(!saved){
+        setBanner(els.firebaseStatus, 'Nenhuma configuração salva localmente.', 'warn');
+        return null;
+      }
+      const config = JSON.parse(saved);
+      fillFirebaseForm(config);
+      setBanner(els.firebaseStatus, 'Configuração Firebase carregada. Agora clique em “Conectar ao Firebase”.', 'info');
+      return config;
+    }
+
+    async function conectarFirebase(){
+      try{
+        const config = getFirebaseConfigFromForm();
+
+        if(!validarConfig(config)){
+          setBanner(els.firebaseStatus, 'Preencha todos os campos da configuração Firebase.', 'warn');
+          return;
+        }
+
+        if(unsubscribeClientes) unsubscribeClientes();
+        if(unsubscribePedidos) unsubscribePedidos();
+
+        app = initializeApp(config, `agua-clara-${Date.now()}`);
+        db = getFirestore(app);
+
+        ouvirClientes();
+        ouvirPedidos();
+
+        setBanner(els.firebaseStatus, `Firebase conectado com sucesso ao projeto "${config.projectId}".`, 'ok');
+      }catch(error){
+        console.error(error);
+        setBanner(els.firebaseStatus, `Erro ao conectar no Firebase: ${error.message}`, 'warn');
+      }
+    }
+
+    function ouvirClientes(){
+      const q = query(collection(db, 'clientes'), orderBy('criadoEm', 'desc'));
+      unsubscribeClientes = onSnapshot(q, (snapshot) => {
+        state.clientes = snapshot.docs.map(docItem => ({
+          id: docItem.id,
+          ...docItem.data()
+        }));
+        renderClientes();
+        atualizarResumo();
+      }, (error) => {
+        console.error(error);
+        setBanner(els.firebaseStatus, `Erro ao ouvir clientes: ${error.message}`, 'warn');
+      });
+    }
+
+    function ouvirPedidos(){
+      const q = query(collection(db, 'pedidos'), orderBy('criadoEm', 'desc'));
+      unsubscribePedidos = onSnapshot(q, (snapshot) => {
+        state.pedidos = snapshot.docs.map(docItem => ({
+          id: docItem.id,
+          ...docItem.data()
+        }));
+        renderPedidos();
+        renderEntregas();
+        atualizarResumo();
+      }, (error) => {
+        console.error(error);
+        setBanner(els.firebaseStatus, `Erro ao ouvir pedidos: ${error.message}`, 'warn');
+      });
+    }
+
+    function renderClientes(){
+      const termo = normalizar(els.buscaClientes.value);
+      const clientes = state.clientes.filter(c => {
+        const alvo = normalizar(`${c.nome || ''} ${c.telefone || ''} ${c.endereco || ''} ${c.bairro || ''}`);
+        return alvo.includes(termo);
+      });
+
+      els.clientesCountLabel.textContent = `${clientes.length} registro${clientes.length !== 1 ? 's' : ''}`;
+
+      if(!clientes.length){
+        els.clientesLista.innerHTML = '<div class="empty">Nenhum cliente encontrado.</div>';
+        return;
+      }
+
+      els.clientesLista.innerHTML = clientes.map(cliente => `
+        <div class="client-row">
+          <div>
+            <strong style="display:block; font-family:'Sora',sans-serif;">${cliente.nome || '-'}</strong>
+            <div style="color:var(--muted); margin-top:6px;">📞 ${cliente.telefone || '-'}</div>
+            <div style="color:var(--muted); margin-top:6px;">📍 ${cliente.endereco || '-'}</div>
+            ${cliente.bairro ? `<div style="color:var(--muted); margin-top:6px;">🏘️ ${cliente.bairro}</div>` : ''}
+          </div>
+          <div class="mini-actions">
+            <button class="mini-btn" onclick="usarCliente('${cliente.id}')">Usar no pedido</button>
+            <button class="mini-btn" onclick="excluirCliente('${cliente.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPedidos(){
+      const termo = normalizar(els.buscaPedidos.value);
+      const filtro = els.filtroStatus.value;
+
+      const pedidos = state.pedidos.filter(p => {
+        const alvo = normalizar(`${p.clienteNome || ''} ${p.endereco || ''} ${p.pagamento || ''} ${p.status || ''}`);
+        const okBusca = alvo.includes(termo);
+        const okFiltro = filtro ? p.status === filtro : true;
+        return okBusca && okFiltro;
+      });
+
+      els.pedidosCountLabel.textContent = `${pedidos.length} pedido${pedidos.length !== 1 ? 's' : ''}`;
+
+      if(!pedidos.length){
+        els.pedidosTabela.innerHTML = `<tr><td colspan="5"><div class="empty">Nenhum pedido encontrado.</div></td></tr>`;
+        return;
+      }
+
+      els.pedidosTabela.innerHTML = pedidos.map(p => `
+        <tr>
+          <td data-label="Cliente">
+            <strong>${p.clienteNome || '-'}</strong><br>
+            <span style="color:var(--muted)">${p.telefone || 'Sem telefone'}</span>
+          </td>
+          <td data-label="Pedido">
+            ${p.quantidade || 0} garrafão(ões)<br>
+            <span style="color:var(--muted)">${moeda(p.preco)} cada • <strong>${moeda(p.total)}</strong></span><br>
+            <span style="color:var(--muted)">${p.pagamento || '-'}</span>
+          </td>
+          <td data-label="Entrega">
+            ${p.endereco || '-'}
+            ${p.obs ? `<br><span style="color:var(--muted)">${p.obs}</span>` : ''}
+          </td>
+          <td data-label="Status">
+            <span class="chip ${classeStatus(p.status || '')}">${p.status || '-'}</span>
+          </td>
+          <td data-label="Ações">
+            <div class="mini-actions">
+              <button class="mini-btn" onclick="alterarStatus('${p.id}','Pendente')">Pendente</button>
+              <button class="mini-btn" onclick="alterarStatus('${p.id}','Em rota')">Em rota</button>
+              <button class="mini-btn" onclick="alterarStatus('${p.id}','Entregue')">Entregue</button>
+              <button class="mini-btn" onclick="alterarStatus('${p.id}','Cancelado')">Cancelar</button>
+              <button class="mini-btn" onclick="excluirPedido('${p.id}')">Excluir</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderEntregas(){
+      const entregas = state.pedidos.filter(p => p.status === 'Pendente' || p.status === 'Em rota');
+
+      if(!entregas.length){
+        els.listaEntregas.innerHTML = '<div class="empty">Nenhuma entrega pendente no momento.</div>';
+        return;
+      }
+
+      els.listaEntregas.innerHTML = entregas.map((p, i) => `
+        <div class="delivery-row">
+          <div>
+            <strong>#${i + 1} • ${p.clienteNome || '-'}</strong>
+            <div style="color:var(--muted); margin-top:4px;">${p.quantidade || 0} garrafão(ões) • ${p.endereco || '-'}</div>
+            <div style="color:var(--muted); margin-top:4px;">${p.pagamento || '-'} • Total ${moeda(p.total)}</div>
+          </div>
+          <span class="chip ${classeStatus(p.status || '')}">${p.status || '-'}</span>
+        </div>
+      `).join('');
+    }
+
+    function atualizarResumo(){
+      const faturamento = state.pedidos
+        .filter(p => p.status !== 'Cancelado')
+        .reduce((sum, p) => sum + Number(p.total || 0), 0);
+
+      const pendentes = state.pedidos.filter(p => p.status === 'Pendente').length;
+      const rota = state.pedidos.filter(p => p.status === 'Em rota').length;
+      const entregues = state.pedidos.filter(p => p.status === 'Entregue').length;
+
+      els.faturamentoTotal.textContent = moeda(faturamento);
+      els.pedidosPendentes.textContent = pendentes;
+      els.pedidosRota.textContent = rota;
+      els.pedidosEntregues.textContent = entregues;
+
+      els.heroClientes.textContent = state.clientes.length;
+      els.heroPedidos.textContent = state.pedidos.length;
+      els.heroPendentes.textContent = pendentes + rota;
+    }
+
+    async function enviarPedidoPublico(event){
+      event.preventDefault();
+
+      if(!db){
+        setBanner(els.pedidoPublicoStatus, 'Conecte o Firebase antes de enviar pedidos para o banco de dados.', 'warn');
+        return;
+      }
+
+      try{
+        const nome = document.getElementById('pubNome').value.trim();
+        const telefone = document.getElementById('pubTelefone').value.trim();
+        const endereco = document.getElementById('pubEndereco').value.trim();
+        const bairro = document.getElementById('pubBairro').value.trim();
+        const quantidade = Number(document.getElementById('pubQuantidade').value);
+        const preco = Number(document.getElementById('pubPreco').value);
+        const pagamento = document.getElementById('pubPagamento').value;
+        const obs = document.getElementById('pubObs').value.trim();
+
+        if(!nome || !telefone || !endereco || quantidade <= 0 || preco < 0){
+          setBanner(els.pedidoPublicoStatus, 'Preencha corretamente nome, telefone, endereço, quantidade e preço.', 'warn');
+          return;
+        }
+
+        let clienteExistente = state.clientes.find(c => (c.telefone || '').trim() === telefone);
+
+        let clienteId = clienteExistente?.id || null;
+
+        if(!clienteExistente){
+          const novoClienteRef = doc(collection(db, 'clientes'));
+          await setDoc(novoClienteRef, {
+            nome,
+            telefone,
+            endereco,
+            bairro,
+            criadoEm: serverTimestamp(),
+            origem: 'web_cliente'
+          });
+          clienteId = novoClienteRef.id;
+        } else {
+          await updateDoc(doc(db, 'clientes', clienteExistente.id), {
+            nome,
+            telefone,
+            endereco,
+            bairro
+          });
+        }
+
+        await addDoc(collection(db, 'pedidos'), {
+          clienteId,
+          clienteNome: nome,
+          telefone,
+          endereco,
+          bairro,
+          quantidade,
+          preco,
+          total: quantidade * preco,
+          pagamento,
+          obs,
+          status: 'Pendente',
+          origem: 'web_cliente',
+          criadoEm: serverTimestamp()
+        });
+
+        els.pedidoPublicoForm.reset();
+        document.getElementById('pubQuantidade').value = 1;
+        document.getElementById('pubPreco').value = '15.00';
+
+        setBanner(els.pedidoPublicoStatus, 'Pedido enviado com sucesso! O cadastro e o pedido já foram gravados no banco em nuvem.', 'ok');
+      }catch(error){
+        console.error(error);
+        setBanner(els.pedidoPublicoStatus, `Erro ao enviar pedido: ${error.message}`, 'warn');
+      }
+    }
+
+    async function alterarStatusPedido(id, status){
+      if(!db) return alert('Conecte o Firebase primeiro.');
+      try{
+        await updateDoc(doc(db, 'pedidos', id), { status });
+      }catch(error){
+        console.error(error);
+        alert('Erro ao alterar status: ' + error.message);
+      }
+    }
+
+    async function excluirPedidoDb(id){
+      if(!db) return alert('Conecte o Firebase primeiro.');
+      if(!confirm('Deseja excluir este pedido?')) return;
+      try{
+        await deleteDoc(doc(db, 'pedidos', id));
+      }catch(error){
+        console.error(error);
+        alert('Erro ao excluir pedido: ' + error.message);
+      }
+    }
+
+    async function excluirClienteDb(id){
+      if(!db) return alert('Conecte o Firebase primeiro.');
+      const possui = state.pedidos.some(p => p.clienteId === id);
+      if(possui){
+        alert('Este cliente possui pedidos vinculados. Exclua ou desvincule os pedidos antes.');
+        return;
+      }
+      if(!confirm('Deseja excluir este cliente?')) return;
+      try{
+        await deleteDoc(doc(db, 'clientes', id));
+      }catch(error){
+        console.error(error);
+        alert('Erro ao excluir cliente: ' + error.message);
+      }
+    }
+
+    function usarCliente(id){
+      const cliente = state.clientes.find(c => c.id === id);
+      if(!cliente) return;
+      document.getElementById('pubNome').value = cliente.nome || '';
+      document.getElementById('pubTelefone').value = cliente.telefone || '';
+      document.getElementById('pubEndereco').value = cliente.endereco || '';
+      document.getElementById('pubBairro').value = cliente.bairro || '';
+      scrollToSection('pedidoPublicoSection');
+    }
+
+    function exportarLocal(){
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'agua-clara-cloud-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function scrollToSection(id){
+      document.getElementById(id)?.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    function initReveal(){
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, {threshold:.12});
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    els.btnSalvarConfig.addEventListener('click', salvarConfigLocal);
+    els.btnCarregarConfig.addEventListener('click', carregarConfigLocal);
+    els.btnConectarFirebase.addEventListener('click', conectarFirebase);
+    els.pedidoPublicoForm.addEventListener('submit', enviarPedidoPublico);
+    els.buscaClientes.addEventListener('input', renderClientes);
+    els.buscaPedidos.addEventListener('input', renderPedidos);
+    els.filtroStatus.addEventListener('change', renderPedidos);
+
+    initReveal();
+    carregarConfigLocal();
+
+    window.scrollToSection = scrollToSection;
+    window.exportarLocal = exportarLocal;
+    window.alterarStatus = alterarStatusPedido;
+    window.excluirPedido = excluirPedidoDb;
+    window.excluirCliente = excluirClienteDb;
+    window.usarCliente = usarCliente;
+  </script>
+</body>
+</html>
